@@ -50,3 +50,22 @@ The launch file also starts a web panel. Open http://localhost:8000 while the ce
 
 The browser talks to ROS through rosbridge. It can read three topics and call three services
 (start, home and cancel), so it cannot command the arm directly. Only this computer can connect.
+
+## Tests
+
+    colcon test
+    colcon test-result --verbose
+
+The launch test starts the whole cell without windows and lets the arm move a part, so
+stop any running cell first.
+
+## Docker
+
+Run the cell without a display:
+
+    docker build -t manip-cell .
+    docker run --rm --name cell manip-cell
+
+Then run the job list from a second terminal:
+
+    docker exec cell bash -c 'source /ws/install/setup.bash && ros2 run manip_cell_tasks task_manager'
