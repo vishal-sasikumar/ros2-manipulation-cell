@@ -1,6 +1,9 @@
 #include "manip_cell_skills/pick_place_node.hpp"
 
+#include <stdexcept>
+
 #include "lifecycle_msgs/msg/state.hpp"
+#include "manip_cell_skills/moveit_phase_runner.hpp"
 
 namespace manip_cell_skills
 {
@@ -15,6 +18,14 @@ PickPlaceNode::PickPlaceNode(const rclcpp::NodeOptions & options)
   declare_parameter("workspace.max_reach", defaults.max_reach);
   declare_parameter("workspace.min_height", defaults.min_height);
   declare_parameter("workspace.max_height", defaults.max_height);
+
+  const ArmSettings arm;
+  declare_parameter("arm.velocity_scaling", arm.velocity_scaling);
+  declare_parameter("arm.planning_time", arm.planning_time);
+  declare_parameter("arm.approach_height", arm.approach_height);
+  declare_parameter("arm.part_size", arm.part_size);
+
+  declare_parameter("dry_run", false);
   declare_parameter("dry_run_phase_time", 1.0);
 }
 
@@ -38,8 +49,10 @@ PickPlaceNode::CallbackReturn PickPlaceNode::on_configure(const rclcpp_lifecycle
   }
 
   workspace_ = workspace;
-  phase_runner_ = std::make_unique<DryRunPhaseRunner>(
-    std::chrono::duration<double>(get_parameter("dry_run_phase_time").as_double()));
+  phase_runner_ = make_phase_runner();
+  if (!phase_runner_) {
+    return CallbackReturn::FAILURE;
+  }
 
   server_ = rclcpp_action::create_server<PickPlace>(
     get_node_base_interface(), get_node_clock_interface(),
@@ -54,6 +67,31 @@ PickPlaceNode::CallbackReturn PickPlaceNode::on_configure(const rclcpp_lifecycle
     workspace_.min_reach, workspace_.max_reach,
     workspace_.min_height, workspace_.max_height);
   return CallbackReturn::SUCCESS;
+}
+
+std::unique_ptr<PhaseRunner> PickPlaceNode::make_phase_runner()
+{
+  if (get_parameter("dry_run").as_bool()) {
+    RCLCPP_WARN(get_logger(), "Dry run: the arm will not move");
+    return std::make_unique<DryRunPhaseRunner>(
+      std::chrono::duration<double>(get_parameter("dry_run_phase_time").as_double()));
+  }
+
+  ArmSettings arm;
+  arm.velocity_scaling = get_parameter("arm.velocity_scaling").as_double();
+  arm.planning_time = get_parameter("arm.planning_time").as_double();
+  arm.approach_height = get_parameter("arm.approach_height").as_double();
+  arm.part_size = get_parameter("arm.part_size").as_double_array();
+  if (const auto problem = find_settings_problem(arm)) {
+    RCLCPP_ERROR(get_logger(), "Bad arm parameters: %s", problem->c_str());
+    return nullptr;
+  }
+  try {
+    return std::make_unique<MoveItPhaseRunner>(arm);
+  } catch (const std::runtime_error & error) {
+    RCLCPP_ERROR(get_logger(), "Cannot connect to the arm: %s", error.what());
+    return nullptr;
+  }
 }
 
 PickPlaceNode::CallbackReturn PickPlaceNode::on_activate(const rclcpp_lifecycle::State &)

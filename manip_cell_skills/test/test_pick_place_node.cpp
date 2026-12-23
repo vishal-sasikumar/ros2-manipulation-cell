@@ -16,8 +16,9 @@ protected:
   static void TearDownTestSuite() {rclcpp::shutdown();}
 
   static std::shared_ptr<PickPlaceNode> make_node(
-    const std::vector<rclcpp::Parameter> & parameters = {})
+    std::vector<rclcpp::Parameter> parameters = {})
   {
+    parameters.emplace_back("dry_run", true);  // These tests run without MoveIt.
     return std::make_shared<PickPlaceNode>(
       rclcpp::NodeOptions().parameter_overrides(parameters));
   }
@@ -57,4 +58,11 @@ TEST_F(PickPlaceNodeTest, CanBeConfiguredAfterFixingAParameter)
   node->configure();
   node->set_parameter({"workspace.max_reach", 0.7});
   EXPECT_EQ(node->configure().id(), State::PRIMARY_STATE_INACTIVE);
+}
+
+TEST_F(PickPlaceNodeTest, RefusesBadArmParameters)
+{
+  const auto node = std::make_shared<PickPlaceNode>(
+    rclcpp::NodeOptions().parameter_overrides({{"arm.velocity_scaling", 2.0}}));
+  EXPECT_EQ(node->configure().id(), State::PRIMARY_STATE_UNCONFIGURED);
 }

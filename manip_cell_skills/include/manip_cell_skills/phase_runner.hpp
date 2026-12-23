@@ -30,7 +30,7 @@ public:
     std::uint8_t phase, const Goal & goal, const std::function<bool()> & should_stop) = 0;
 };
 
-/// Only waits, without moving a robot. The MoveIt version replaces it later.
+/// Only waits, without moving a robot. Used to test the node without MoveIt.
 class DryRunPhaseRunner : public PhaseRunner
 {
 public:

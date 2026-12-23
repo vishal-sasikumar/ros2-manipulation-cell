@@ -26,7 +26,8 @@ protected:
   void SetUp() override
   {
     server_ = std::make_shared<PickPlaceNode>(
-      rclcpp::NodeOptions().parameter_overrides({{"dry_run_phase_time", 0.1}}));
+      rclcpp::NodeOptions().parameter_overrides(
+        {{"dry_run", true}, {"dry_run_phase_time", 0.1}}));
     server_->configure();
     client_node_ = std::make_shared<rclcpp::Node>("test_client");
     client_ = rclcpp_action::create_client<PickPlace>(client_node_, "pick_place");

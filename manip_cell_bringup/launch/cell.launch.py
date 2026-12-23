@@ -13,6 +13,7 @@ from moveit_configs_utils import MoveItConfigsBuilder
 
 def generate_launch_description():
     bringup = Path(get_package_share_directory('manip_cell_bringup'))
+    skills = Path(get_package_share_directory('manip_cell_skills'))
     panda_moveit = Path(
         get_package_share_directory('moveit_resources_panda_moveit_config'))
 
@@ -46,6 +47,19 @@ def generate_launch_description():
         output='screen',
     )
 
+    # Our C++ node. It configures and activates itself once MoveIt is up.
+    pick_place = Node(
+        package='manip_cell_skills',
+        executable='pick_place_node',
+        output='screen',
+        parameters=[
+            str(skills / 'config' / 'pick_place.yaml'),
+            moveit_config.robot_description,
+            moveit_config.robot_description_semantic,
+            {'use_sim_time': True, 'autostart': True},
+        ],
+    )
+
     rviz = Node(
         package='rviz2',
         executable='rviz2',
@@ -71,5 +85,6 @@ def generate_launch_description():
         simulation,
         move_group,
         add_table,
+        pick_place,
         rviz,
     ])

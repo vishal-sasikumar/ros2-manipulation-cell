@@ -45,6 +45,9 @@ public:
   const Workspace & workspace() const {return workspace_;}
 
 private:
+  /// Create the MoveIt or dry-run version. Returns nullptr on failure.
+  std::unique_ptr<PhaseRunner> make_phase_runner();
+
   rclcpp_action::GoalResponse handle_goal();
   void handle_accepted(const std::shared_ptr<GoalHandle> goal_handle);
 

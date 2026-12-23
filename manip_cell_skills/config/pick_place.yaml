@@ -8,5 +8,12 @@ pick_place_node:
       min_height: 0.2  # the table top
       max_height: 0.8
 
-    # The node does not move the arm yet. Each phase just waits (seconds).
-    dry_run_phase_time: 1.0
+    arm:
+      velocity_scaling: 0.3  # share of the maximum speed
+      planning_time: 5.0  # seconds
+      approach_height: 0.12  # metres above the part
+      part_size: [0.04, 0.04, 0.06]  # metres
+
+    # Set dry_run to true to test the node without a robot.
+    dry_run: false
+    dry_run_phase_time: 1.0  # seconds
