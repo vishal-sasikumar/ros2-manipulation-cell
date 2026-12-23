@@ -18,3 +18,9 @@ A simulated pick-and-place work cell: ROS 2 Jazzy, MoveIt 2 and Gazebo Harmonic.
     cd ~/manip_ws
     colcon build --symlink-install
     source install/setup.bash
+
+## Run
+
+    ros2 launch manip_cell_bringup cell.launch.py
+
+This opens Gazebo and RViz. Use the MotionPlanning panel in RViz to plan and execute a motion.
