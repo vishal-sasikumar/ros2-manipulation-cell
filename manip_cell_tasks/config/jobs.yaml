@@ -1,0 +1,9 @@
+# Each job moves one part. Positions are the centre of the part, in metres.
+# These two jobs move the green part and bring it back, so they can repeat.
+jobs:
+  - object_id: part_green
+    pick: [0.5, 0.0, 0.23]
+    place: [0.5, 0.3, 0.23]
+  - object_id: part_green
+    pick: [0.5, 0.3, 0.23]
+    place: [0.5, 0.0, 0.23]

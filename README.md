@@ -13,6 +13,7 @@ A simulated pick-and-place work cell: ROS 2 Jazzy, MoveIt 2 and Gazebo Harmonic.
 | `manip_cell_interfaces` | The `PickPlace` action shared by all nodes |
 | `manip_cell_bringup` | Robot model, controllers and launch files |
 | `manip_cell_skills` | C++ lifecycle node for the pick and place skill |
+| `manip_cell_tasks` | Python task manager: job list, retries and cycle log |
 
 ## Build
 
@@ -25,3 +26,9 @@ A simulated pick-and-place work cell: ROS 2 Jazzy, MoveIt 2 and Gazebo Harmonic.
     ros2 launch manip_cell_bringup cell.launch.py
 
 This opens Gazebo and RViz. Use the MotionPlanning panel in RViz to plan and execute a motion.
+
+To run the job list, wait until the terminal shows `[pick_place_node]: Active`, then use a second terminal:
+
+    ros2 run manip_cell_tasks task_manager
+
+Every attempt is saved to a CSV file in `~/manip_logs`.
