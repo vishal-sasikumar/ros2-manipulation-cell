@@ -1,0 +1,9 @@
+pick_place_node:
+  ros__parameters:
+    # The space the arm may work in, measured from the robot base (metres).
+    workspace:
+      frame: world
+      min_reach: 0.3
+      max_reach: 0.75
+      min_height: 0.2  # the table top
+      max_height: 0.8

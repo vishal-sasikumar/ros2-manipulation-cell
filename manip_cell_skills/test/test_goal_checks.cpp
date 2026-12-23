@@ -6,6 +6,7 @@
 #include "manip_cell_skills/goal_checks.hpp"
 
 using manip_cell_skills::find_goal_problem;
+using manip_cell_skills::find_workspace_problem;
 using manip_cell_skills::Workspace;
 using Goal = manip_cell_interfaces::action::PickPlace::Goal;
 
@@ -81,4 +82,16 @@ TEST(GoalChecks, RejectsZeroQuaternion)
   goal.pick_pose.pose.orientation.w = 0.0;
   EXPECT_EQ(
     find_goal_problem(goal, Workspace{}), "pick_pose: orientation is not a unit quaternion");
+}
+
+TEST(WorkspaceChecks, AcceptsDefaults)
+{
+  EXPECT_EQ(find_workspace_problem(Workspace{}), std::nullopt);
+}
+
+TEST(WorkspaceChecks, RejectsSwappedHeights)
+{
+  Workspace workspace;
+  workspace.min_height = 0.9;
+  EXPECT_EQ(find_workspace_problem(workspace), "min_height must be below max_height");
 }

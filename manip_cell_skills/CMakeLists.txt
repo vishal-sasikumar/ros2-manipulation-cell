@@ -8,6 +8,8 @@ add_compile_options(-Wall -Wextra -Wpedantic)
 find_package(ament_cmake REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(manip_cell_interfaces REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(rclcpp_lifecycle REQUIRED)
 
 # Plain C++ with no ROS node, so it can be tested without a robot.
 add_library(skill_core STATIC
@@ -20,14 +22,39 @@ target_link_libraries(skill_core PUBLIC
   ${manip_cell_interfaces_TARGETS}
 )
 
+# The node class is a library too, so the tests can create it directly.
+add_library(pick_place STATIC src/pick_place_node.cpp)
+target_link_libraries(pick_place PUBLIC
+  skill_core
+  rclcpp::rclcpp
+  rclcpp_lifecycle::rclcpp_lifecycle
+)
+
+add_executable(pick_place_node src/main.cpp)
+target_link_libraries(pick_place_node pick_place)
+
+install(TARGETS pick_place_node
+  DESTINATION lib/${PROJECT_NAME}
+)
+install(DIRECTORY config
+  DESTINATION share/${PROJECT_NAME}
+)
+
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
+  find_package(lifecycle_msgs REQUIRED)
 
   ament_add_gtest(test_goal_checks test/test_goal_checks.cpp)
   target_link_libraries(test_goal_checks skill_core)
 
   ament_add_gtest(test_joint_margins test/test_joint_margins.cpp)
   target_link_libraries(test_joint_margins skill_core)
+
+  ament_add_gtest(test_pick_place_node test/test_pick_place_node.cpp)
+  target_link_libraries(test_pick_place_node
+    pick_place
+    ${lifecycle_msgs_TARGETS}
+  )
 endif()
 
 ament_package()

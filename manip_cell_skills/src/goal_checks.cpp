@@ -42,6 +42,20 @@ std::optional<std::string> find_pose_problem(
 
 }  // namespace
 
+std::optional<std::string> find_workspace_problem(const Workspace & workspace)
+{
+  if (workspace.frame.empty()) {
+    return "frame is empty";
+  }
+  if (!(workspace.min_reach >= 0.0 && workspace.min_reach < workspace.max_reach)) {
+    return "min_reach must be at least 0 and below max_reach";
+  }
+  if (!(workspace.min_height < workspace.max_height)) {
+    return "min_height must be below max_height";
+  }
+  return std::nullopt;
+}
+
 std::optional<std::string> find_goal_problem(
   const manip_cell_interfaces::action::PickPlace::Goal & goal,
   const Workspace & workspace)
