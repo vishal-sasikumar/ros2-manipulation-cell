@@ -14,12 +14,17 @@ from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
 
 
-def gazebo(gz_args, condition):
-    """Return an action that starts Gazebo with the given arguments."""
+def gazebo(flags, condition):
+    """Return an action that starts Gazebo with our world."""
+    world = PathJoinSubstitution(
+        [FindPackageShare('manip_cell_bringup'), 'worlds', 'cell.sdf'])
     return IncludeLaunchDescription(
         PathJoinSubstitution(
             [FindPackageShare('ros_gz_sim'), 'launch', 'gz_sim.launch.py']),
-        launch_arguments={'gz_args': gz_args, 'on_exit_shutdown': 'true'}.items(),
+        launch_arguments={
+            'gz_args': [flags, ' ', world],
+            'on_exit_shutdown': 'true',
+        }.items(),
         condition=condition,
     )
 
@@ -54,15 +59,19 @@ def generate_launch_description():
     load_controllers = Node(
         package='controller_manager',
         executable='spawner',
-        arguments=['joint_state_broadcaster', 'panda_arm_controller'],
+        arguments=[
+            'joint_state_broadcaster',
+            'panda_arm_controller',
+            'panda_hand_controller',
+        ],
     )
 
     return LaunchDescription([
         DeclareLaunchArgument(
             'headless', default_value='false',
             description='Run Gazebo without a window'),
-        gazebo('-r empty.sdf', UnlessCondition(headless)),
-        gazebo('-r -s empty.sdf', IfCondition(headless)),
+        gazebo('-r', UnlessCondition(headless)),
+        gazebo('-r -s', IfCondition(headless)),
         robot_state_publisher,
         clock_bridge,
         spawn_robot,

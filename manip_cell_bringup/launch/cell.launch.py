@@ -39,6 +39,13 @@ def generate_launch_description():
         parameters=[moveit_config.to_dict(), {'use_sim_time': True}],
     )
 
+    # MoveIt cannot see Gazebo, so we tell it where the table is.
+    add_table = Node(
+        package='manip_cell_bringup',
+        executable='add_table.py',
+        output='screen',
+    )
+
     rviz = Node(
         package='rviz2',
         executable='rviz2',
@@ -63,5 +70,6 @@ def generate_launch_description():
             description='Open RViz'),
         simulation,
         move_group,
+        add_table,
         rviz,
     ])
