@@ -23,6 +23,8 @@ ros.subscribe('/cell/status', 'manip_cell_interfaces/msg/CellStatus', (message) 
   render();
 });
 
+// Never limit the rate of this topic. Several nodes report on it at the same moment,
+// and a limit would drop our heartbeat.
 ros.subscribe('/diagnostics', 'diagnostic_msgs/msg/DiagnosticArray', (message) => {
   for (const item of message.status) {
     if (!item.name.startsWith(NODE)) continue; // Other nodes report here too.
@@ -45,7 +47,7 @@ ros.subscribe('/joint_states', 'sensor_msgs/msg/JointState', (message) => {
     const cell = document.querySelector(`[data-position="${name}"]`);
     if (cell) cell.textContent = `${((message.position[i] * 180) / Math.PI).toFixed(1)}°`;
   });
-});
+}, 100); // Ten times per second is enough for a person to read.
 
 function showRows(id, entries) {
   $(id).replaceChildren(...entries.map(([label, value]) => makeRow(label, value)));

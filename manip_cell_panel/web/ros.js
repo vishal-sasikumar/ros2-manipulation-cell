@@ -25,15 +25,16 @@ export class Ros {
     };
   }
 
-  subscribe(topic, type, callback) {
-    const subscription = { topic, type, callback };
+  /** Wait at least minInterval ms between messages. Newer ones replace older ones. */
+  subscribe(topic, type, callback, minInterval = 0) {
+    const subscription = { topic, type, callback, minInterval };
     this.subscriptions.push(subscription);
     if (this.socket.readyState === WebSocket.OPEN) this.sendSubscription(subscription);
   }
 
-  sendSubscription({ topic, type }) {
-    // At most one message every 100 ms is enough for a person to read.
-    this.send({ op: 'subscribe', topic, type, throttle_rate: 100, queue_length: 1 });
+  sendSubscription({ topic, type, minInterval }) {
+    const limit = minInterval ? { throttle_rate: minInterval, queue_length: 1 } : {};
+    this.send({ op: 'subscribe', topic, type, ...limit });
   }
 
   callService(service, type) {
