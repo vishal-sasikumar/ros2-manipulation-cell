@@ -22,7 +22,7 @@ The run moved one part back and forth between two known positions, in simulation
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   Panel[Web panel] -->|start, home, cancel| Operator[cell_operator<br>Python]
   Operator -->|PickPlace action| Skill[pick_place_node<br>C++ lifecycle node]
   Skill -->|plan and execute| MoveIt[MoveIt 2]
