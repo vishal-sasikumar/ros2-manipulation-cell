@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manipulation cell</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="panel.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Manipulation cell</h1>
+    <p id="health" class="bad" role="status">Connecting</p>
+  </header>
+
+  <main>
+    <section class="control">
+      <p id="state">Unknown</p>
+      <p id="message"></p>
+      <p id="part-warning" hidden>The gripper may still hold a part.</p>
+      <div class="buttons">
+        <button id="start" disabled>Start</button>
+        <button id="home" disabled>Home</button>
+        <button id="cancel" disabled>Cancel</button>
+      </div>
+      <p id="answer" role="status"></p>
+    </section>
+
+    <section>
+      <h2>Job</h2>
+      <table>
+        <tr><th scope="row">Cycle</th><td id="cycle">–</td></tr>
+        <tr><th scope="row">Part</th><td id="part">–</td></tr>
+        <tr><th scope="row">Phase</th><td id="phase">–</td></tr>
+        <tr><th scope="row">Succeeded in this run</th><td id="succeeded">–</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>Goals since startup</h2>
+      <table id="goals"></table>
+    </section>
+
+    <section>
+      <h2>Joints</h2>
+      <p id="joint-message">Waiting for data</p>
+      <table>
+        <thead><tr><th>Joint</th><th>Position</th><th>Room to limit</th></tr></thead>
+        <tbody id="joints"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>Cancel is a software stop. It does not replace an emergency stop button.</footer>
+</body>
+</html>

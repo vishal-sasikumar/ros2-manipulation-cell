@@ -14,6 +14,7 @@ A simulated pick-and-place work cell: ROS 2 Jazzy, MoveIt 2 and Gazebo Harmonic.
 | `manip_cell_bringup` | Robot model, controllers and launch files |
 | `manip_cell_skills` | C++ lifecycle node for the pick and place skill |
 | `manip_cell_tasks` | Python task manager: job list, retries and cycle log |
+| `manip_cell_panel` | Web operator panel: Start, Home, Cancel and live status |
 
 ## Build
 
@@ -42,3 +43,10 @@ Every attempt is saved to a CSV file in `~/manip_logs`.
 | Heartbeat | Lifecycle state, and a counter that keeps rising while the node works |
 | Goals | Successes, failures by type, last and average cycle time |
 | Joint limits | Distance of each arm joint to its nearest limit |
+
+## Operator panel
+
+The launch file also starts a web panel. Open http://localhost:8000 while the cell is running.
+
+The browser talks to ROS through rosbridge. It can read three topics and call three services
+(start, home and cancel), so it cannot command the arm directly. Only this computer can connect.

@@ -32,18 +32,23 @@ class TaskManager(Node):
         super().__init__('task_manager', **node_options)
         share = Path(get_package_share_directory('manip_cell_tasks'))
         default_jobs = share / 'config' / 'jobs.yaml'
-        default_log = f'~/manip_logs/cycles_{datetime.now():%Y%m%d_%H%M%S}.csv'
         self.declare_parameter('jobs_file', str(default_jobs))
-        self.declare_parameter('log_file', default_log)
+        self.declare_parameter('log_file', '')
         self.declare_parameter('repeat', 1)
         self.declare_parameter('max_attempts', 3)
 
         self.jobs = load_jobs(self.get_parameter('jobs_file').value)
-        self.log = CycleLog(self.get_parameter('log_file').value)
+        self.log = None
         self.max_attempts = self.get_parameter('max_attempts').value
         self.client = ActionClient(self, PickPlace, 'pick_place')
         self.goal_handle = None
         self.last_phase = None
+        self.stop_requested = False
+
+    def make_log_path(self):
+        """Return the log_file parameter, or a new file name for this run."""
+        name = f'~/manip_logs/cycles_{datetime.now():%Y%m%d_%H%M%S}.csv'
+        return self.get_parameter('log_file').value or name
 
     def run_all(self):
         """Run the job list. Return True if every cycle succeeded."""
@@ -51,9 +56,13 @@ class TaskManager(Node):
             self.get_logger().error('The pick and place node is not running')
             return False
 
+        self.stop_requested = False
+        self.log = CycleLog(self.make_log_path())
         cycles = self.jobs * self.get_parameter('repeat').value
         started = 0
         for number, job in enumerate(cycles, start=1):
+            if self.stop_requested:
+                break
             started = number
             self.get_logger().info(f'Cycle {number} of {len(cycles)}: {job.object_id}')
             if self.run_job(number, job) == Decision.STOP:
@@ -99,6 +108,8 @@ class TaskManager(Node):
             return None
 
         self.goal_handle = sent.result()
+        if self.stop_requested:  # Canceled before the node accepted the goal.
+            self.goal_handle.cancel_goal_async()
         done = self.goal_handle.get_result_async()
         self.wait_for(done)
         self.goal_handle = None
@@ -111,6 +122,12 @@ class TaskManager(Node):
 
     def on_feedback(self, message):
         self.last_phase = message.feedback.phase
+
+    def request_stop(self):
+        """Cancel the running goal and the rest of the list, without waiting."""
+        self.stop_requested = True
+        if self.goal_handle is not None:
+            self.goal_handle.cancel_goal_async()
 
     def cancel(self):
         """Stop the arm if a goal is running."""

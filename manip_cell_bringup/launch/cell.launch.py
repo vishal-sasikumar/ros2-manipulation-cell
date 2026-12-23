@@ -75,7 +75,16 @@ def generate_launch_description():
         condition=IfCondition(LaunchConfiguration('rviz')),
     )
 
+    panel = IncludeLaunchDescription(
+        str(Path(get_package_share_directory('manip_cell_panel'))
+            / 'launch' / 'panel.launch.py'),
+        condition=IfCondition(LaunchConfiguration('panel')),
+    )
+
     return LaunchDescription([
+        DeclareLaunchArgument(
+            'panel', default_value='true',
+            description='Start the web operator panel'),
         DeclareLaunchArgument(
             'headless', default_value='false',
             description='Run Gazebo without a window'),
@@ -86,5 +95,6 @@ def generate_launch_description():
         move_group,
         add_table,
         pick_place,
+        panel,
         rviz,
     ])

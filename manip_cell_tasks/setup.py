@@ -19,6 +19,9 @@ setup(
     license='MIT',
     tests_require=['pytest'],
     entry_points={
-        'console_scripts': ['task_manager = manip_cell_tasks.task_manager:main'],
+        'console_scripts': [
+            'cell_operator = manip_cell_tasks.cell_operator:main',
+            'task_manager = manip_cell_tasks.task_manager:main',
+        ],
     },
 )

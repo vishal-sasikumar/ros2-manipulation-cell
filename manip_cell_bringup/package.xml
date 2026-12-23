@@ -16,6 +16,7 @@
   <exec_depend>joint_state_broadcaster</exec_depend>
   <exec_depend>joint_trajectory_controller</exec_depend>
   <exec_depend>launch_ros</exec_depend>
+  <exec_depend>manip_cell_panel</exec_depend>
   <exec_depend>manip_cell_skills</exec_depend>
   <exec_depend>moveit_configs_utils</exec_depend>
   <exec_depend>moveit_kinematics</exec_depend>

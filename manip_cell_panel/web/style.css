@@ -1,0 +1,62 @@
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#eef0ee, #171a19);
+  --surface: light-dark(#ffffff, #212524);
+  --text: light-dark(#1b211f, #e8ecea);
+  --muted: light-dark(#5a6562, #9ba7a3);
+  --line: light-dark(#d5dad8, #343a38);
+  --good: light-dark(#17693f, #6fd39c);
+  --bad: light-dark(#b3261e, #ff9a90);
+  --warn: light-dark(#8a4b00, #ffbe70);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  max-width: 60rem;
+  padding: 1rem;
+  background: var(--background);
+  color: var(--text);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; }
+h1 { font-size: 1.25rem; }
+h2 { margin: 0 0 0.5rem; font-size: 1rem; }
+p { margin: 0; }
+
+#health { font-weight: 600; }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+
+main { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; }
+section { padding: 1rem; background: var(--surface); border-radius: 0.5rem; }
+.control { grid-column: 1 / -1; }
+
+#state { font-size: 2.5rem; font-weight: 700; line-height: 1.2; }
+#message, #answer, #joint-message, footer { min-height: 1.5rem; color: var(--muted); }
+#part-warning { color: var(--warn); font-weight: 600; }
+
+.buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin: 1rem 0; }
+button {
+  min-height: 4rem;
+  border: 2px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font: 600 1.125rem system-ui, sans-serif;
+  cursor: pointer;
+}
+button:hover:enabled { border-color: currentColor; }
+button:focus-visible { outline: 3px solid var(--good); outline-offset: 2px; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+#start:enabled { background: #17693f; border-color: #17693f; color: #ffffff; }
+#cancel:enabled { background: #b3261e; border-color: #b3261e; color: #ffffff; }
+
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 0.25rem 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+thead th { color: var(--muted); }
+td:not(:first-child), th:not(:first-child) { text-align: right; }
+
+footer { margin-top: 1rem; }
