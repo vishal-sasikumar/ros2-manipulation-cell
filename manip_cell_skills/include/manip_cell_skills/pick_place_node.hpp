@@ -5,6 +5,7 @@
 #include <thread>
 
 #include "manip_cell_interfaces/action/pick_place.hpp"
+#include "manip_cell_skills/cell_diagnostics.hpp"
 #include "manip_cell_skills/goal_checks.hpp"
 #include "manip_cell_skills/phase_runner.hpp"
 #include "rclcpp/rclcpp.hpp"
@@ -58,6 +59,7 @@ private:
   /// Ask the running goal to stop and wait until it has.
   void stop_worker();
 
+  std::unique_ptr<CellDiagnostics> diagnostics_;
   Workspace workspace_;
   std::unique_ptr<PhaseRunner> phase_runner_;
   rclcpp_action::Server<PickPlace>::SharedPtr server_;

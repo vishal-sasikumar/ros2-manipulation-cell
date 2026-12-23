@@ -14,6 +14,9 @@ pick_place_node:
       approach_height: 0.12  # metres above the part
       part_size: [0.04, 0.04, 0.06]  # metres
 
+    # Warn on /diagnostics when a joint is this close to its limit (radians).
+    joint_margin_warning: 0.1
+
     # Set dry_run to true to test the node without a robot.
     dry_run: false
     dry_run_phase_time: 1.0  # seconds

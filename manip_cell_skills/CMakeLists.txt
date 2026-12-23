@@ -7,6 +7,8 @@ add_compile_options(-Wall -Wextra -Wpedantic)
 
 find_package(ament_cmake REQUIRED)
 find_package(control_msgs REQUIRED)
+find_package(diagnostic_msgs REQUIRED)
+find_package(diagnostic_updater REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(lifecycle_msgs REQUIRED)
 find_package(manip_cell_interfaces REQUIRED)
@@ -15,10 +17,13 @@ find_package(moveit_ros_planning_interface REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_action REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
+find_package(sensor_msgs REQUIRED)
 find_package(shape_msgs REQUIRED)
+find_package(urdf REQUIRED)
 
 # Plain C++ with no ROS node, so it can be tested without a robot.
 add_library(skill_core STATIC
+  src/cycle_stats.cpp
   src/goal_checks.cpp
   src/grasp_poses.cpp
   src/joint_margins.cpp
@@ -31,6 +36,7 @@ target_link_libraries(skill_core PUBLIC
 
 # The node class is a library too, so the tests can create it directly.
 add_library(pick_place STATIC
+  src/cell_diagnostics.cpp
   src/moveit_phase_runner.cpp
   src/phase_runner.cpp
   src/pick_place_node.cpp
@@ -38,10 +44,14 @@ add_library(pick_place STATIC
 target_link_libraries(pick_place PUBLIC
   skill_core
   ${control_msgs_TARGETS}
+  ${diagnostic_msgs_TARGETS}
+  ${diagnostic_updater_TARGETS}
   ${lifecycle_msgs_TARGETS}
   ${moveit_msgs_TARGETS}
   ${moveit_ros_planning_interface_TARGETS}
+  ${sensor_msgs_TARGETS}
   ${shape_msgs_TARGETS}
+  ${urdf_TARGETS}
   rclcpp::rclcpp
   rclcpp_action::rclcpp_action
   rclcpp_lifecycle::rclcpp_lifecycle
@@ -59,6 +69,12 @@ install(DIRECTORY config
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
+
+  ament_add_gtest(test_cell_diagnostics test/test_cell_diagnostics.cpp)
+  target_link_libraries(test_cell_diagnostics pick_place)
+
+  ament_add_gtest(test_cycle_stats test/test_cycle_stats.cpp)
+  target_link_libraries(test_cycle_stats skill_core)
 
   ament_add_gtest(test_goal_checks test/test_goal_checks.cpp)
   target_link_libraries(test_goal_checks skill_core)

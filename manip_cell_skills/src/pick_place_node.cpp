@@ -27,6 +27,10 @@ PickPlaceNode::PickPlaceNode(const rclcpp::NodeOptions & options)
 
   declare_parameter("dry_run", false);
   declare_parameter("dry_run_phase_time", 1.0);
+
+  // Created here and not in on_configure(), so that problems before the node is
+  // active are reported too.
+  diagnostics_ = std::make_unique<CellDiagnostics>(*this);
 }
 
 PickPlaceNode::~PickPlaceNode()
@@ -155,6 +159,8 @@ void PickPlaceNode::execute(const std::shared_ptr<GoalHandle> goal_handle)
   result->error_code = outcome.error_code;
   result->message = outcome.message;
   result->cycle_time_s = (now() - start).seconds();
+
+  diagnostics_->record_goal(result->error_code, result->cycle_time_s);
 
   busy_ = false;
   if (!rclcpp::ok()) {

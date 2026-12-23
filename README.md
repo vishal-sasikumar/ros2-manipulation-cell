@@ -32,3 +32,13 @@ To run the job list, wait until the terminal shows `[pick_place_node]: Active`, 
     ros2 run manip_cell_tasks task_manager
 
 Every attempt is saved to a CSV file in `~/manip_logs`.
+
+## Diagnostics
+
+`pick_place_node` publishes its health on `/diagnostics` once per second:
+
+| Status | Shows |
+|---|---|
+| Heartbeat | Lifecycle state, and a counter that keeps rising while the node works |
+| Goals | Successes, failures by type, last and average cycle time |
+| Joint limits | Distance of each arm joint to its nearest limit |
