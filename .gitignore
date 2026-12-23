@@ -1,0 +1,13 @@
+# colcon output
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editor and local secrets
+.vscode/
+.env

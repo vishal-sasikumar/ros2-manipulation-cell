@@ -1,0 +1,17 @@
+# ROS 2 Manipulation Cell
+
+A simulated pick-and-place work cell: ROS 2 Jazzy, MoveIt 2 and Gazebo Harmonic.
+
+**Status:** in progress. Results will be added only after they are measured.
+
+## Packages
+
+| Package | Purpose |
+|---|---|
+| `manip_cell_interfaces` | The `PickPlace` action shared by all nodes |
+
+## Build
+
+    cd ~/manip_ws
+    colcon build --symlink-install
+    source install/setup.bash
