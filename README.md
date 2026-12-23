@@ -118,3 +118,4 @@ There are 72 test cases: GoogleTest for the C++ code, pytest for the Python code
 - MoveIt knows about the table and the held part, but not about the other parts on the table.
 - Cancel is a software stop. A real cell also needs an emergency stop button.
 - The heartbeat uses simulation time, so it stops when Gazebo is paused.
+- A cycle counts as successful when every motion and grip check passes. The final position of the part is not measured.
