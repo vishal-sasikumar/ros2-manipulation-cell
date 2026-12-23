@@ -7,3 +7,6 @@ pick_place_node:
       max_reach: 0.75
       min_height: 0.2  # the table top
       max_height: 0.8
+
+    # The node does not move the arm yet. Each phase just waits (seconds).
+    dry_run_phase_time: 1.0
