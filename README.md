@@ -1,5 +1,7 @@
 # ROS 2 Manipulation Cell
 
+[![CI](https://github.com/vishal-sasikumar/ros2-manipulation-cell/actions/workflows/ci.yml/badge.svg)](https://github.com/vishal-sasikumar/ros2-manipulation-cell/actions/workflows/ci.yml)
+
 A simulated pick-and-place work cell: ROS 2 Jazzy, MoveIt 2 and Gazebo Harmonic.
 
 **Status:** in progress. Results will be added only after they are measured.
