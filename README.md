@@ -11,6 +11,7 @@ A simulated pick-and-place work cell: ROS 2 Jazzy, MoveIt 2 and Gazebo Harmonic.
 | Package | Purpose |
 |---|---|
 | `manip_cell_interfaces` | The `PickPlace` action shared by all nodes |
+| `manip_cell_bringup` | Robot model, controllers and launch files |
 
 ## Build
 
